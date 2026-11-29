@@ -16,16 +16,25 @@ app.get("/api/health", (_req, res) => {
   res.json({ ok: true });
 });
 
+app.use(async (_req, _res, next) => {
+  await connectDB();
+  next();
+});
+
 app.use("/api/auth", authRoutes);
 app.use("/api/books", bookRoutes);
 
-connectDB()
-  .then(() => {
-    app.listen(port, () => {
-      console.log(`Backend listening on http://localhost:${port}`);
+if (!process.env.VERCEL) {
+  connectDB()
+    .then(() => {
+      app.listen(port, () => {
+        console.log(`Backend listening on http://localhost:${port}`);
+      });
+    })
+    .catch((err) => {
+      console.error("Failed to connect to MongoDB:", err.message);
+      process.exit(1);
     });
-  })
-  .catch((err) => {
-    console.error("Failed to connect to MongoDB:", err.message);
-    process.exit(1);
-  });
+}
+
+export default app;
